@@ -2,23 +2,29 @@
 session_start();
 require_once '../includes/db.php';
 
+// 🚫 Prevent browser caching (strong version)
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Cache-Control: post-check=0, pre-check=0", false);
+header("Pragma: no-cache");
+header("Expires: 0");
+
+// 🚫 Session check — ensure admin is logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header('Location: ../login.php');
     exit();
 }
 
-// Fetch summary data
+// ✅ Fetch summary data
 $bookCount = $pdo->query("SELECT COUNT(*) FROM books")->fetchColumn();
 $totalOrders = $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn();
-
-// Count orders by status (case-insensitive & trimmed)
 $pendingOrders = $pdo->query("SELECT COUNT(*) FROM orders WHERE TRIM(LOWER(status))='pending'")->fetchColumn();
 $completedOrders = $pdo->query("SELECT COUNT(*) FROM orders WHERE TRIM(LOWER(status))='completed'")->fetchColumn();
 $deliveredOrders = $pdo->query("SELECT COUNT(*) FROM orders WHERE TRIM(LOWER(status))='delivered'")->fetchColumn();
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Admin Dashboard - BookSaw</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <style>
@@ -30,7 +36,7 @@ $deliveredOrders = $pdo->query("SELECT COUNT(*) FROM orders WHERE TRIM(LOWER(sta
             display: flex;
             justify-content: center;
             gap: 20px;
-            flex-wrap: wrap; 
+            flex-wrap: wrap;
             margin-bottom: 40px;
         }
         .dashboard-buttons a {

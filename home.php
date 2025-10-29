@@ -1,5 +1,12 @@
 <?php
 session_start();
+
+// 🔒 Prevent browser caching
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Cache-Control: post-check=0, pre-check=0", false);
+header("Pragma: no-cache");
+header("Expires: 0");
+
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'user') {
     header('Location: login.php');
     exit();
@@ -129,7 +136,7 @@ $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
 
-    <h1>Available Books </h1>
+    <h1>Available Books</h1>
 
     <div class="book-list">
         <?php if (!empty($books)): ?>
@@ -149,5 +156,14 @@ $books = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <p style="text-align:center; width:100%;">No books available right now.</p>
         <?php endif; ?>
     </div>
+
+    <!-- 🧠 JS to prevent cached page showing on Back -->
+    <script>
+        window.addEventListener("pageshow", function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
 </body>
 </html>
